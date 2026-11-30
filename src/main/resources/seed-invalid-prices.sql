@@ -1,0 +1,5 @@
+-- NEGATIVE TEST FIXTURES ONLY. Do not execute against the application database.
+-- Invalid fee range: fee 300 > max 250
+-- INSERT INTO price_config (product,rate,fee,min_fee,max_fee,regulator_cap,effective_date,expiry_date,gl_code,is_active,created_by,version_number) VALUES ('PERSONAL_LOAN',0.01,300,5,250,200,CURRENT_DATE,CURRENT_DATE+30,'400001',TRUE,'INVALID',99);
+-- Invalid GL: 'ABC'
+-- Invalid cap: fee 210 > regulator cap 200

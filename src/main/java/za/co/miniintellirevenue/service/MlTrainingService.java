@@ -1,0 +1,15 @@
+package za.co.miniintellirevenue.service;
+import za.co.miniintellirevenue.entity.*;import za.co.miniintellirevenue.repository.*;import za.co.miniintellirevenue.ml.LogisticRegressionModel;import org.springframework.stereotype.Service;import java.util.*;
+@Service public class MlTrainingService {
+ private final CustomerPricingDataRepository data;private final MlModelSnapshotRepository models;
+ public MlTrainingService(CustomerPricingDataRepository d,MlModelSnapshotRepository m){data=d;models=m;}
+ public MlModelSnapshot latest(Product p){return models.findFirstByProductOrderByTrainedAtDesc(p).orElseThrow(()->new IllegalArgumentException("Train model first for "+p));}
+ public MlModelSnapshot train(Product p){List<CustomerPricingData> rows=new ArrayList<>(data.findByProduct(p));if(rows.size()<40)throw new IllegalArgumentException("Need at least 40 customer observations for product");Collections.shuffle(rows,new Random(27));int nTrain=(int)(rows.size()*.8);List<CustomerPricingData> training=rows.subList(0,nTrain),test=rows.subList(nTrain,rows.size());
+ double[] mean=new double[4],std=new double[4];for(CustomerPricingData r:training){double[] x=features(r);for(int j=0;j<4;j++)mean[j]+=x[j]/training.size();}for(CustomerPricingData r:training){double[] x=features(r);for(int j=0;j<4;j++)std[j]+=Math.pow(x[j]-mean[j],2)/training.size();}for(int j=0;j<4;j++)std[j]=Math.max(1e-9,Math.sqrt(std[j]));
+ double[][] x=new double[training.size()][4];int[] y=new int[training.size()];for(int i=0;i<training.size();i++){x[i]=normalize(features(training.get(i)),mean,std);y[i]=training.get(i).didLeave?1:0;}
+ LogisticRegressionModel model=new LogisticRegressionModel();model.train(x,y,1000,.01);int tp=0,tn=0,fp=0,fn=0;for(CustomerPricingData r:test){boolean prediction=model.predict(normalize(features(r),mean,std))>=.5;if(prediction&&r.didLeave)tp++;else if(prediction)fp++;else if(r.didLeave)fn++;else tn++;}
+ MlModelSnapshot s=new MlModelSnapshot();s.product=p;double[] w=model.weights();s.w0=w[0];s.w1=w[1];s.w2=w[2];s.w3=w[3];s.w4=w[4];s.priceMean=mean[0];s.priceStd=std[0];s.incomeMean=mean[1];s.incomeStd=std[1];s.scoreMean=mean[2];s.scoreStd=std[2];s.ageMean=mean[3];s.ageStd=std[3];s.tp=tp;s.tn=tn;s.fp=fp;s.fn=fn;s.accuracy=(tp+tn)/(double)test.size();s.precision=tp+fp==0?0:tp/(double)(tp+fp);s.recall=tp+fn==0?0:tp/(double)(tp+fn);s.trainingCount=training.size();s.testCount=test.size();return models.save(s);}
+ public static double[] features(CustomerPricingData r){return new double[]{r.priceCharged.doubleValue(),r.income.doubleValue(),r.creditScore,r.age};}
+ public static double[] normalize(double[] x,double[] mean,double[] std){double[] result=new double[4];for(int j=0;j<4;j++)result[j]=(x[j]-mean[j])/std[j];return result;}
+ public double predict(MlModelSnapshot s,double price,double income,double creditScore,double age){LogisticRegressionModel m=new LogisticRegressionModel();m.setWeights(new double[]{s.w0,s.w1,s.w2,s.w3,s.w4});return m.predict(normalize(new double[]{price,income,creditScore,age},new double[]{s.priceMean,s.incomeMean,s.scoreMean,s.ageMean},new double[]{s.priceStd,s.incomeStd,s.scoreStd,s.ageStd}));}
+}

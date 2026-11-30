@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Mini-IntelliRevenue</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <style>
+        body {
+            font-family: system-ui;
+            background: #f4f7fb;
+            color: #172638;
+            margin: 0;
+            padding: 24px;
+        }
+
+        .wrap {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+        }
+
+        .card {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px #0001;
+        }
+
+        h1 {
+            margin-bottom: 4px;
+        }
+
+        small {
+            color: #64748b;
+        }
+
+        .metric {
+            font-size: 25px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        select, button, input {
+            padding: 9px;
+            margin: 6px;
+        }
+
+        button {
+            background: #154b82;
+            color: white;
+            border: 0;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media (max-width: 700px) {
+            .charts {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        canvas {
+            max-height: 300px;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        #recomputeStatus {
+            margin: 8px 6px 18px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="wrap">
+
+    <h1>Mini-IntelliRevenue FULL</h1>
+
+    <small>
+        Educational synthetic-data pricing and revenue assurance demo
+        · Not a banking decision system
+    </small>
+
+    <!-- PHASE 1: REVENUE ASSURANCE -->
+
+    <h2>Phase 1 · Revenue Assurance</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            Leak count
+            <div id="leaks" class="metric">—</div>
+        </div>
+
+        <div class="card">
+            Net leak amount
+            <div id="amount" class="metric">—</div>
+        </div>
+
+        <div class="card">
+            GL gaps
+            <div id="gl" class="metric">—</div>
+        </div>
+
+        <div class="card">
+            Invalid seed fixtures
+            <div class="metric">3</div>
+            <small>Kept outside the live database</small>
+        </div>
+
+    </div>
+
+    <button
+        id="recomputeBtn"
+        type="button"
+        onclick="recompute()">
+        Run Reconciliation
+    </button>
+
+    <p
+        id="recomputeStatus"
+        role="status"
+        aria-live="polite">
+    </p>
+
+    <!-- PHASE 2: ML PRICE OPTIMISATION -->
+
+    <h2>Phase 2 · ML Price Optimisation</h2>
+
+    <div class="card">
+
+        <label>
+            Product
+
+            <select id="product" onchange="loadML()">
+                <option>PERSONAL_LOAN</option>
+                <option>CREDIT_CARD</option>
+                <option>SAVINGS</option>
+            </select>
+        </label>
+
+        <button type="button" onclick="train()">
+            Train Model
+        </button>
+
+        <div class="cards">
+
+            <div>
+                Held-out accuracy
+                <div id="accuracy" class="metric">—</div>
+            </div>
+
+            <div>
+                Price weight w1
+                <div id="weight" class="metric">—</div>
+            </div>
+
+            <div>
+                Confusion matrix
+                <div id="matrix">—</div>
+            </div>
+
+        </div>
+
+        <p>
+            What-if price:
+            R<span id="priceLabel">150</span>
+        </p>
+
+        <input
+            type="range"
+            id="price"
+            min="100"
+            max="250"
+            step="25"
+            value="150"
+            oninput="
+                document.getElementById('priceLabel').textContent = this.value;
+                simulate();
+            "
+        >
+
+        <div class="cards">
+
+            <div>
+                Predicted profit
+                <div id="profit" class="metric">—</div>
+            </div>
+
+            <div>
+                Predicted churn
+                <div id="churn" class="metric">—</div>
+            </div>
+
+            <div>
+                Customers remaining
+                <div id="remaining" class="metric">—</div>
+            </div>
+
+        </div>
+
+        <p id="recommendation"></p>
+
+    </div>
+
+    <div class="charts">
+
+        <div class="card">
+            <h3>Price vs Profit</h3>
+            <canvas id="profitChart"></canvas>
+        </div>
+
+        <div class="card">
+            <h3>Price vs Churn</h3>
+            <canvas id="churnChart"></canvas>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h3>Model recommendation</h3>
+
+        <pre id="details">
+Train a model to see the recommendation.
+        </pre>
+    </div>
+
+</main>
+
+<script>
+
+    let profitChart;
+    let churnChart;
+
+    const money = v =>
+        'R' + Number(v).toLocaleString('en-ZA', {
+            maximumFractionDigits: 2
+        });
+
+    const pct = v =>
+        (v * 100).toFixed(1) + '%';
+
+    const product = () =>
+        document.getElementById('product').value;
+
+
+    // SHARED API HELPER
+
+    async function api(url, method = 'GET', body) {
+
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: body ? JSON.stringify(body) : undefined
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch (error) {
+            throw new Error(
+                'Invalid server response. HTTP ' + response.status
+            );
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                data.error ||
+                data.message ||
+                response.statusText ||
+                'Request failed'
+            );
+        }
+
+        return data;
+    }
+
+
+    // PHASE 1: LOAD REVENUE ASSURANCE SUMMARY
+
+    async function phase1() {
+
+        const summary = await api(
+            '/api/recompute/summary'
+        );
+
+        const glResults = await api(
+            '/api/gl/check'
+        );
+
+        document.getElementById('leaks').textContent =
+            summary.totalLeakCount;
+
+        document.getElementById('amount').textContent =
+            money(summary.totalLeakAmount);
+
+        document.getElementById('gl').textContent =
+            glResults.filter(
+                item => item.status === 'GAP'
+            ).length;
+    }
+
+
+    // PHASE 1: RUN RECONCILIATION
+
+    async function recompute() {
+
+        const button =
+            document.getElementById('recomputeBtn');
+
+        const status =
+            document.getElementById('recomputeStatus');
+
+        button.disabled = true;
+
+        status.style.color = '#154b82';
+
+        status.textContent =
+            'Running Revenue Assurance reconciliation...';
+
+        try {
+
+            const result = await api(
+                '/api/recompute/run',
+                'POST'
+            );
+
+            await phase1();
+
+            status.style.color = 'green';
+
+            status.textContent =
+                'Reconciliation completed successfully. ' +
+                'Processed: ' + result.processed +
+                ' | Leaks: ' + result.leaks +
+                ' | Passed: ' + result.passes +
+                ' | Exceptions: ' + result.exceptions;
+
+        } catch (error) {
+
+            status.style.color = 'red';
+
+            status.textContent =
+                'Reconciliation failed: ' + error.message;
+
+            console.error(
+                'Revenue Assurance error:',
+                error
+            );
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+    }
+
+
+    // PHASE 2: TRAIN ML MODEL
+
+    async function train() {
+
+        try {
+
+            await api(
+                '/api/ml/train?product=' + product(),
+                'POST'
+            );
+
+            await loadML();
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+    }
+
+
+    // PHASE 2: DRAW CHARTS
+
+    function draw(id, chart, label, points, field) {
+
+        if (chart) {
+            chart.destroy();
+        }
+
+        return new Chart(
+            document.getElementById(id),
+            {
+                type: 'line',
+
+                data: {
+                    labels: points.map(
+                        item => 'R' + item.price
+                    ),
+
+                    datasets: [{
+                        label: label,
+
+                        data: points.map(item =>
+                            field === 'churn'
+                                ? item.churn * 100
+                                : Number(item.profit)
+                        ),
+
+                        borderColor:
+                            field === 'churn'
+                                ? '#b45309'
+                                : '#1d6b9b',
+
+                        tension: 0.2
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        );
+    }
+
+
+    // PHASE 2: LOAD ML RESULTS
+
+    async function loadML() {
+
+        try {
+
+            const model = await api(
+                '/api/ml/model?product=' + product()
+            );
+
+            document.getElementById('accuracy').textContent =
+                pct(model.accuracy);
+
+            document.getElementById('weight').textContent =
+                model.w1.toFixed(3);
+
+            document.getElementById('matrix').textContent =
+                `TP ${model.tp} · TN ${model.tn} · ` +
+                `FP ${model.fp} · FN ${model.fn}`;
+
+            const optimisation = await api(
+                '/api/ml/optimal-price',
+                'POST',
+                {
+                    product: product()
+                }
+            );
+
+            profitChart = draw(
+                'profitChart',
+                profitChart,
+                'Profit',
+                optimisation.curve,
+                'profit'
+            );
+
+            churnChart = draw(
+                'churnChart',
+                churnChart,
+                'Churn',
+                optimisation.curve,
+                'churn'
+            );
+
+            document.getElementById('details').textContent =
+                `Optimal: ${money(optimisation.optimalPrice)} | ` +
+                `Modelled profit change: ${money(optimisation.profitIncrease)} | ` +
+                `Churn change: ${(optimisation.churnIncrease * 100).toFixed(2)} percentage points | ` +
+                `Held-out accuracy: ${pct(optimisation.modelAccuracy)} | ` +
+                optimisation.recommendation;
+
+            await simulate();
+
+        } catch (error) {
+
+            document.getElementById('details').textContent =
+                error.message;
+
+        }
+    }
+
+
+    // PHASE 2: WHAT-IF SIMULATION
+
+    let counter = 0;
+
+    async function simulate() {
+
+        const current = ++counter;
+
+        try {
+
+            const result = await api(
+                '/api/ml/what-if',
+                'POST',
+                {
+                    product: product(),
+
+                    newPrice: Number(
+                        document.getElementById('price').value
+                    )
+                }
+            );
+
+            if (current !== counter) {
+                return;
+            }
+
+            document.getElementById('profit').textContent =
+                money(result.predictedProfit);
+
+            document.getElementById('churn').textContent =
+                pct(result.predictedChurn);
+
+            document.getElementById('remaining').textContent =
+                result.customersRemaining;
+
+            document.getElementById('recommendation').textContent =
+                result.recommendation;
+
+        } catch (error) {
+
+            document.getElementById('recommendation').textContent =
+                error.message;
+
+        }
+    }
+
+
+    // INITIAL DASHBOARD LOAD
+    // Do not automatically run reconciliation.
+
+    phase1()
+        .catch(error => {
+
+            const status =
+                document.getElementById('recomputeStatus');
+
+            status.style.color = 'red';
+
+            status.textContent =
+                'Dashboard loading error: ' + error.message;
+        });
+
+    loadML();
+
+</script>
+
+</body>
+</html>
+
