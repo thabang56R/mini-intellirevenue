@@ -1,6 +1,9 @@
 package za.co.miniintellirevenue.config;
-import za.co.miniintellirevenue.entity.*;import za.co.miniintellirevenue.repository.*;import za.co.miniintellirevenue.service.*;import org.springframework.boot.CommandLineRunner;import org.springframework.context.annotation.*;import java.math.*;import java.time.*;import java.util.*;
-@Configuration public class SeedData {
+import za.co.miniintellirevenue.entity.*;import za.co.miniintellirevenue.repository.*;import za.co.miniintellirevenue.service.*;import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;import org.springframework.context.annotation.*;import java.math.*;import java.time.*;import java.util.*;
+@Configuration
+@ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true")
+public class SeedData {
  private static BigDecimal bd(String s){return new BigDecimal(s);}
  @Bean CommandLineRunner seed(PriceConfigRepository prices,ChargeRecordRepository charges,CustomerPricingDataRepository customers,PriceValidationService validation,PricingEngineService engine){return args->{
  LocalDate today=LocalDate.now();Product[] products=Product.values();
