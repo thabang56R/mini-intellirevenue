@@ -8,7 +8,7 @@ import za.co.miniintellirevenue.service.*;import za.co.miniintellirevenue.entity
  @GetMapping("/api/prices/{product}") public PriceConfig date(@PathVariable Product product,@RequestParam LocalDate date){return prices.onDate(product,date);}
  @PutMapping("/api/prices/{id}") public PriceConfig revise(@PathVariable Long id,@RequestBody PriceConfig p){return prices.revise(id,p);}
  @PostMapping("/api/prices/validate") public List<PriceValidationService.RuleResult> validate(@RequestBody PriceConfig p){return validation.validate(p);}
- @PostMapping("/api/pricing/calculate") public ChargeRecord calculate(@RequestBody Requests.Calculate r){return engine.calculate(r);}
+ @PostMapping("/api/pricing/calculate") public ChargeRecord calculate(@jakarta.validation.Valid @RequestBody Requests.Calculate r){return engine.calculate(r);}
  @PostMapping("/api/recompute/run") public Map<String,Object> run(){return recompute.run();}
  @GetMapping("/api/recompute/results") public List<RecomputeResult> leaks(){return recompute.leaks();}
  @GetMapping("/api/recompute/summary") public Map<String,Object> summary(){return recompute.summary();}
