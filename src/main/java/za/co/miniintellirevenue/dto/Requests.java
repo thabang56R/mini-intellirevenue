@@ -37,11 +37,19 @@ public class Requests {
     ) {}
 
     public record WhatIf(
+            @NotNull(message = "Product is required")
             Product product,
+
+            @NotNull(message = "New price is required")
+            @DecimalMin(
+                    value = "0.00",
+                    message = "New price must be nonnegative"
+            )
             BigDecimal newPrice
     ) {}
 
     public record ProductRequest(
+            @NotNull(message = "Product is required")
             Product product
     ) {}
 }
