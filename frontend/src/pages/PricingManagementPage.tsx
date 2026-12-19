@@ -1,3 +1,4 @@
+import PricingValidation from '../components/PricingValidation';
 import PricingSimulator from '../components/PricingSimulator';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiRequest } from '../services/api';
@@ -259,6 +260,7 @@ export default function PricingManagementPage() {
           </section>
 
           <PricingSimulator prices={prices} />
+          <PricingValidation prices={prices} />
 
           {selectedPrice && (
             <section className="panel pricing-details">
