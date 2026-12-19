@@ -56,6 +56,13 @@ class FlywayMigrationIntegrationTest {
                 Set<String> expectedExisting = new HashSet<>(EXPECTED_TABLES);
                 expectedExisting.add("flyway_schema_history");
 
+                boolean hasV2Table =
+                        existingTables.contains("recompute_result_history");
+
+                if (hasV2Table) {
+                    expectedExisting.add("recompute_result_history");
+                }
+
                 assertEquals(
                         expectedExisting,
                         existingTables,
@@ -84,6 +91,7 @@ class FlywayMigrationIntegrationTest {
             assertEquals(DATABASE, connection.getCatalog());
 
             Set<String> expected = new HashSet<>(EXPECTED_TABLES);
+            expected.add("recompute_result_history");
             expected.add("flyway_schema_history");
 
             assertEquals(
@@ -97,6 +105,16 @@ class FlywayMigrationIntegrationTest {
                     countSuccessfulV1(connection),
                     "Flyway V1 migration history is invalid"
             );
+
+            try (Statement statement = connection.createStatement();
+                 ResultSet result = statement.executeQuery(
+                         "SELECT COUNT(*) FROM public.flyway_schema_history " +
+                         "WHERE version = '2' AND type = 'SQL' AND success = true")) {
+
+                assertTrue(result.next());
+                assertEquals(1, result.getInt(1),
+                        "Flyway V2 migration must succeed");
+            }
         }
     }
 

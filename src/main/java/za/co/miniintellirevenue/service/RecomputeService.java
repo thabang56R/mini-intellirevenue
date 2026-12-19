@@ -15,19 +15,33 @@ public class RecomputeService {
 
     private final ChargeRecordRepository charges;
     private final RecomputeResultRepository results;
+    private final RecomputeResultHistoryRepository history;
     private final PricingEngineService engine;
 
     public RecomputeService(
             ChargeRecordRepository c,
             RecomputeResultRepository r,
+            RecomputeResultHistoryRepository h,
             PricingEngineService e) {
         charges = c;
         results = r;
+        history = h;
         engine = e;
     }
 
     @Transactional
     public Map<String, Object> run() {
+
+        List<RecomputeResult> previousResults = results.findAll();
+
+        if (!previousResults.isEmpty()) {
+            List<RecomputeResultHistory> archived =
+                    previousResults.stream()
+                            .map(RecomputeResultHistory::from)
+                            .toList();
+
+            history.saveAll(archived);
+        }
 
         results.deleteAllInBatch();
 

@@ -11,8 +11,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import za.co.miniintellirevenue.entity.ChargeRecord;
 import za.co.miniintellirevenue.entity.Product;
 import za.co.miniintellirevenue.entity.RecomputeResult;
+import za.co.miniintellirevenue.entity.RecomputeResultHistory;
 import za.co.miniintellirevenue.repository.ChargeRecordRepository;
 import za.co.miniintellirevenue.repository.RecomputeResultRepository;
+import za.co.miniintellirevenue.repository.RecomputeResultHistoryRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -30,6 +32,9 @@ class RecomputeServiceTest {
 
     @Mock
     private RecomputeResultRepository results;
+
+    @Mock
+    private RecomputeResultHistoryRepository history;
 
     @Mock
     private PricingEngineService engine;
@@ -266,5 +271,57 @@ class RecomputeServiceTest {
                 new BigDecimal("-2.00")
                         .compareTo(byProduct.get("SAVINGS"))
         );
+    }
+
+    @Test
+    void shouldArchivePreviousResultsBeforeReplacingCurrentResults() {
+        ChargeRecord c = charge(new BigDecimal("20.00"));
+
+        RecomputeResult previous = new RecomputeResult();
+        previous.id = 99L;
+        previous.chargeRecordId = 101L;
+        previous.product = Product.PERSONAL_LOAN;
+        previous.glCode = "400001";
+        previous.expectedCharge = new BigDecimal("25.00");
+        previous.actualCharged = new BigDecimal("20.00");
+        previous.leakAmount = new BigDecimal("5.00");
+        previous.status = "LEAK";
+        previous.reason = "UNDERCHARGE";
+
+        when(results.findAll()).thenReturn(List.of(previous));
+        when(charges.findAll()).thenReturn(List.of(c));
+        mockExpected(new BigDecimal("25.00"));
+
+        service.run();
+
+        var order = inOrder(history, results);
+
+        order.verify(history).saveAll(argThat(records -> {
+            RecomputeResultHistory archived = records.iterator().next();
+
+            return Long.valueOf(99L).equals(archived.originalResultId)
+                    && Long.valueOf(101L).equals(archived.chargeRecordId)
+                    && "LEAK".equals(archived.status)
+                    && new BigDecimal("5.00")
+                            .compareTo(archived.leakAmount) == 0;
+        }));
+
+        order.verify(results).deleteAllInBatch();
+
+        verify(results).save(any(RecomputeResult.class));
+    }
+
+    @Test
+    void shouldNotArchiveWhenNoPreviousResultsExist() {
+        ChargeRecord c = charge(new BigDecimal("20.00"));
+
+        when(charges.findAll()).thenReturn(List.of(c));
+        mockExpected(new BigDecimal("25.00"));
+
+        service.run();
+
+        verify(history, never()).saveAll(any());
+        verify(results).deleteAllInBatch();
+        verify(results).save(any(RecomputeResult.class));
     }
 }
