@@ -1,0 +1,130 @@
+package za.co.miniintellirevenue.controller;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import za.co.miniintellirevenue.service.RevenueAssuranceAnalyticsService;
+import za.co.miniintellirevenue.service.RevenueAssuranceExceptionService;
+import za.co.miniintellirevenue.service.RevenueAssuranceReportService;
+
+import java.lang.reflect.Method;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class RevenueAssuranceAnalyticsControllerTest {
+
+    private RevenueAssuranceReportService reportService;
+    private RevenueAssuranceExceptionService exceptionService;
+    private RevenueAssuranceAnalyticsService analyticsService;
+    private RevenueAssuranceReportController controller;
+
+    @BeforeEach
+    void setUp() {
+        reportService = mock(RevenueAssuranceReportService.class);
+        exceptionService = mock(RevenueAssuranceExceptionService.class);
+        analyticsService = mock(RevenueAssuranceAnalyticsService.class);
+
+        controller = new RevenueAssuranceReportController(
+                reportService,
+                exceptionService,
+                analyticsService
+        );
+    }
+
+    @Test
+    void productEndpointDelegatesToAnalyticsService() {
+        var expected = List.of(
+                new RevenueAssuranceAnalyticsService.ProductExposure(
+                        "SAVINGS", 31, 2, 0,
+                        new java.math.BigDecimal("6.00"),
+                        java.math.BigDecimal.ZERO,
+                        new java.math.BigDecimal("6.00")
+                )
+        );
+
+        when(analyticsService.products()).thenReturn(expected);
+
+        assertSame(expected, controller.productAnalytics());
+        verify(analyticsService).products();
+        verifyNoInteractions(reportService, exceptionService);
+    }
+
+    @Test
+    void trendEndpointDelegatesToAnalyticsService() {
+        var expected = List.of(
+                new RevenueAssuranceAnalyticsService.DailyLeakage(
+                        java.time.LocalDate.of(2026, 12, 6),
+                        5, 0,
+                        new java.math.BigDecimal("15.00"),
+                        java.math.BigDecimal.ZERO,
+                        new java.math.BigDecimal("15.00")
+                )
+        );
+
+        when(analyticsService.trends()).thenReturn(expected);
+
+        assertSame(expected, controller.trendAnalytics());
+        verify(analyticsService).trends();
+        verifyNoInteractions(reportService, exceptionService);
+    }
+
+    @Test
+    void existingSummaryEndpointStillDelegates() {
+        controller.summary();
+
+        verify(reportService).summary();
+        verifyNoInteractions(analyticsService);
+    }
+
+    @Test
+    void existingExceptionEndpointStillDelegates() {
+        controller.exceptions(null, null);
+
+        verify(exceptionService).findExceptions(null, null);
+        verifyNoInteractions(analyticsService);
+    }
+
+    @Test
+    void analyticsEndpointsHaveCorrectMappings()
+            throws Exception {
+
+        RequestMapping base = RevenueAssuranceReportController.class
+                .getAnnotation(RequestMapping.class);
+
+        assertNotNull(base);
+        assertArrayEquals(
+                new String[]{"/api/ra/reports"},
+                base.value()
+        );
+
+        assertMapping(
+                "productAnalytics",
+                "/analytics/products"
+        );
+
+        assertMapping(
+                "trendAnalytics",
+                "/analytics/trends"
+        );
+    }
+
+    private void assertMapping(
+            String methodName,
+            String expectedPath) throws Exception {
+
+        Method method = RevenueAssuranceReportController.class
+                .getMethod(methodName);
+
+        GetMapping mapping = method.getAnnotation(GetMapping.class);
+
+        assertNotNull(mapping);
+        assertArrayEquals(
+                new String[]{expectedPath},
+                mapping.value()
+        );
+    }
+}

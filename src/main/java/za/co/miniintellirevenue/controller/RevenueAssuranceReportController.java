@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import za.co.miniintellirevenue.entity.Product;
 import za.co.miniintellirevenue.service.RevenueAssuranceExceptionService;
 import za.co.miniintellirevenue.service.RevenueAssuranceReportService;
+import za.co.miniintellirevenue.service.RevenueAssuranceAnalyticsService;
 
 @RestController
 @RequestMapping("/api/ra/reports")
@@ -18,13 +19,16 @@ public class RevenueAssuranceReportController {
 
     private final RevenueAssuranceReportService service;
     private final RevenueAssuranceExceptionService exceptionService;
+    private final RevenueAssuranceAnalyticsService analyticsService;
 
     public RevenueAssuranceReportController(
             RevenueAssuranceReportService service,
-            RevenueAssuranceExceptionService exceptionService) {
+            RevenueAssuranceExceptionService exceptionService,
+            RevenueAssuranceAnalyticsService analyticsService) {
 
         this.service = service;
         this.exceptionService = exceptionService;
+        this.analyticsService = analyticsService;
     }
 
     @GetMapping("/summary")
@@ -46,6 +50,18 @@ public class RevenueAssuranceReportController {
                     ex
             );
         }
+    }
+
+    @GetMapping("/analytics/products")
+    public java.util.List<RevenueAssuranceAnalyticsService.ProductExposure>
+            productAnalytics() {
+        return analyticsService.products();
+    }
+
+    @GetMapping("/analytics/trends")
+    public java.util.List<RevenueAssuranceAnalyticsService.DailyLeakage>
+            trendAnalytics() {
+        return analyticsService.trends();
     }
 }
 
