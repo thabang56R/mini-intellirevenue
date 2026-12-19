@@ -1,8 +1,11 @@
-
 package za.co.miniintellirevenue.controller;
 
 import za.co.miniintellirevenue.entity.*;
 import za.co.miniintellirevenue.service.InvestigationService;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -18,7 +21,10 @@ public class InvestigationController {
     }
 
     public record CreateRequest(
+            @NotNull(message = "Charge record ID is required")
             Long chargeRecordId,
+
+            @NotBlank(message = "Performed by is required")
             String performedBy) {}
 
     public record UpdateRequest(
@@ -26,11 +32,13 @@ public class InvestigationController {
             String assignedTo,
             String rootCause,
             String resolution,
+
+            @NotBlank(message = "Performed by is required")
             String performedBy) {}
 
     @PostMapping
     public InvestigationCase create(
-            @RequestBody CreateRequest request) {
+            @Valid @RequestBody CreateRequest request) {
 
         return service.create(
                 request.chargeRecordId(),
@@ -50,7 +58,7 @@ public class InvestigationController {
     @PatchMapping("/{id}")
     public InvestigationCase update(
             @PathVariable Long id,
-            @RequestBody UpdateRequest request) {
+            @Valid @RequestBody UpdateRequest request) {
 
         return service.update(
                 id,
