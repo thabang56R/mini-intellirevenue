@@ -117,16 +117,19 @@ public class InvestigationService {
                         "Invalid investigation status");
             }
 
-            if ("RESOLVED".equals(status)
-                    && (resolution == null || resolution.isBlank())
-                    && (item.resolution == null
-                        || item.resolution.isBlank())) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Resolution is required before closing a case");
-            }
         }
 
+        String effectiveStatus = status != null ? status : item.status;
+        String effectiveRootCause =
+                rootCause != null ? rootCause : item.rootCause;
+        String effectiveResolution =
+                resolution != null ? resolution : item.resolution;
+
+        if ("RESOLVED".equals(effectiveStatus)) {
+            validateResolutionDetails(
+                    effectiveRootCause,
+                    effectiveResolution);
+        }
         if (assignedTo != null) item.assignedTo = assignedTo;
         if (rootCause != null) item.rootCause = rootCause;
         if (resolution != null) item.resolution = resolution;
@@ -149,6 +152,55 @@ public class InvestigationService {
         return audits.findByInvestigationIdOrderByCreatedAtAsc(id);
     }
 
+    private void validateResolutionDetails(
+            String rootCause,
+            String resolution) {
+
+        validateMeaningfulText(rootCause, "Root cause", 15);
+        validateMeaningfulText(resolution, "Resolution", 20);
+    }
+
+    private void validateMeaningfulText(
+            String value,
+            String field,
+            int minimumLength) {
+
+        if (value == null || value.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    field + " is required before resolving a case");
+        }
+
+        String normalized = value.trim()
+                .replaceAll("\\s+", " ")
+                .toLowerCase(java.util.Locale.ROOT);
+
+        Set<String> placeholders = Set.of(
+                "pending",
+                "in progress",
+                "tbd",
+                "n/a",
+                "na",
+                "none",
+                "unknown",
+                "to be confirmed",
+                "not yet recorded",
+                "not applicable"
+        );
+
+        if (placeholders.contains(normalized)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    field + " must contain a meaningful explanation");
+        }
+
+        if (normalized.length() < minimumLength) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    field + " must contain at least "
+                            + minimumLength + " characters");
+        }
+    }
     private String requireText(String value, String field) {
         if (value == null || value.isBlank()) {
             throw new ResponseStatusException(

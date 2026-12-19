@@ -1,4 +1,3 @@
-
 package za.co.miniintellirevenue.service;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -46,6 +45,12 @@ class InvestigationServiceTest {
 
     private InvestigationCase investigation;
 
+    private static final String VALID_ROOT_CAUSE =
+            "Incorrect fee configuration caused the undercharge";
+
+    private static final String VALID_RESOLUTION =
+            "Corrected the fee configuration and verified the recalculated charge";
+
     @BeforeEach
     void setUp() {
         investigation = new InvestigationCase();
@@ -58,21 +63,15 @@ class InvestigationServiceTest {
     // TC-INV-001
     @Test
     void shouldRejectDuplicateInvestigation() {
-
         when(cases.findByChargeRecordId(3L))
                 .thenReturn(Optional.of(investigation));
 
-        ResponseStatusException exception =
-                assertThrows(
-                        ResponseStatusException.class,
-                        () -> service.create(3L, "tester")
-                );
-
-        assertEquals(
-                HttpStatus.CONFLICT,
-                exception.getStatusCode()
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> service.create(3L, "tester")
         );
 
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
         verify(cases, never()).save(any());
         verify(audits, never()).save(any());
     }
@@ -80,7 +79,6 @@ class InvestigationServiceTest {
     // TC-INV-002
     @Test
     void shouldRejectPassedTransaction() {
-
         RecomputeResult result = new RecomputeResult();
         result.chargeRecordId = 3L;
         result.status = "PASS";
@@ -88,21 +86,15 @@ class InvestigationServiceTest {
 
         when(cases.findByChargeRecordId(3L))
                 .thenReturn(Optional.empty());
-
         when(results.findAll())
                 .thenReturn(List.of(result));
 
-        ResponseStatusException exception =
-                assertThrows(
-                        ResponseStatusException.class,
-                        () -> service.create(3L, "tester")
-                );
-
-        assertEquals(
-                HttpStatus.BAD_REQUEST,
-                exception.getStatusCode()
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> service.create(3L, "tester")
         );
 
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
         verify(cases, never()).save(any());
         verify(audits, never()).save(any());
     }
@@ -110,69 +102,20 @@ class InvestigationServiceTest {
     // TC-INV-003
     @Test
     void shouldRejectInvalidStatus() {
-
-        when(cases.findById(1L))
-                .thenReturn(Optional.of(investigation));
-
-        ResponseStatusException exception =
-                assertThrows(
-                        ResponseStatusException.class,
-                        () -> service.update(
-                                1L,
-                                "INVALID",
-                                null,
-                                null,
-                                null,
-                                "tester"
-                        )
-                );
-
-        assertEquals(
-                HttpStatus.BAD_REQUEST,
-                exception.getStatusCode()
-        );
-
-        assertEquals("OPEN", investigation.status);
-
-        verify(cases, never()).save(any());
-        verify(audits, never()).save(any());
+        mockExistingInvestigation();
+        assertRejectedResolution("INVALID", null, null, "OPEN");
     }
 
     // TC-INV-004
     @Test
     void shouldRejectResolutionWithoutDetails() {
-
-        when(cases.findById(1L))
-                .thenReturn(Optional.of(investigation));
-
-        ResponseStatusException exception =
-                assertThrows(
-                        ResponseStatusException.class,
-                        () -> service.update(
-                                1L,
-                                "RESOLVED",
-                                null,
-                                null,
-                                null,
-                                "tester"
-                        )
-                );
-
-        assertEquals(
-                HttpStatus.BAD_REQUEST,
-                exception.getStatusCode()
-        );
-
-        assertEquals("OPEN", investigation.status);
-
-        verify(cases, never()).save(any());
-        verify(audits, never()).save(any());
+        mockExistingInvestigation();
+        assertRejectedResolution("RESOLVED", null, null, "OPEN");
     }
 
     // TC-INV-005
     @Test
     void shouldCreateInvestigationAndAuditRecord() {
-
         RecomputeResult result = new RecomputeResult();
         result.chargeRecordId = 3L;
         result.status = "LEAK";
@@ -182,20 +125,17 @@ class InvestigationServiceTest {
 
         when(cases.findByChargeRecordId(3L))
                 .thenReturn(Optional.empty());
-
         when(results.findAll())
                 .thenReturn(List.of(result));
 
         when(cases.save(any(InvestigationCase.class)))
                 .thenAnswer(invocation -> {
-                    InvestigationCase saved =
-                            invocation.getArgument(0);
+                    InvestigationCase saved = invocation.getArgument(0);
                     saved.id = 1L;
                     return saved;
                 });
 
-        InvestigationCase created =
-                service.create(3L, "tester");
+        InvestigationCase created = service.create(3L, "tester");
 
         assertNotNull(created);
         assertEquals(1L, created.id);
@@ -205,14 +145,11 @@ class InvestigationServiceTest {
 
         assertEquals(
                 0,
-                new BigDecimal("3.00")
-                        .compareTo(created.difference)
+                new BigDecimal("3.00").compareTo(created.difference)
         );
 
         ArgumentCaptor<InvestigationAudit> captor =
-                ArgumentCaptor.forClass(
-                        InvestigationAudit.class
-                );
+                ArgumentCaptor.forClass(InvestigationAudit.class);
 
         verify(audits).save(captor.capture());
 
@@ -221,11 +158,197 @@ class InvestigationServiceTest {
         assertEquals(1L, audit.investigationId);
         assertEquals("CREATED", audit.action);
         assertEquals("tester", audit.performedBy);
-        assertTrue(
-                audit.details.contains("UNDERCHARGE")
+        assertTrue(audit.details.contains("UNDERCHARGE"));
+
+        verify(cases, times(1)).save(any(InvestigationCase.class));
+    }
+
+    // TC-INV-006
+    @Test
+    void shouldRejectResolvedCaseWithoutRootCause() {
+        mockExistingInvestigation();
+        assertRejectedResolution(
+                "RESOLVED", null, VALID_RESOLUTION, "OPEN"
+        );
+    }
+
+    // TC-INV-007
+    @Test
+    void shouldRejectResolvedCaseWithoutResolution() {
+        mockExistingInvestigation();
+        assertRejectedResolution(
+                "RESOLVED", VALID_ROOT_CAUSE, null, "OPEN"
+        );
+    }
+
+    // TC-INV-008
+    @Test
+    void shouldRejectPlaceholderRootCause() {
+        mockExistingInvestigation();
+        assertRejectedResolution(
+                "RESOLVED", "pending", VALID_RESOLUTION, "OPEN"
+        );
+    }
+
+    // TC-INV-009
+    @Test
+    void shouldRejectPlaceholderResolution() {
+        mockExistingInvestigation();
+        assertRejectedResolution(
+                "RESOLVED", VALID_ROOT_CAUSE, "in progress", "OPEN"
+        );
+    }
+
+    // TC-INV-010
+    @Test
+    void shouldRejectShortRootCause() {
+        mockExistingInvestigation();
+        assertRejectedResolution(
+                "RESOLVED", "fee issue", VALID_RESOLUTION, "OPEN"
+        );
+    }
+
+    // TC-INV-011
+    @Test
+    void shouldRejectShortResolution() {
+        mockExistingInvestigation();
+        assertRejectedResolution(
+                "RESOLVED", VALID_ROOT_CAUSE, "fixed", "OPEN"
+        );
+    }
+
+    // TC-INV-012
+    @Test
+    void shouldResolveCaseWithValidDetailsAndAudit() {
+        mockExistingInvestigation();
+
+        InvestigationCase updated = service.update(
+                1L,
+                "RESOLVED",
+                "Thabang Investigator",
+                VALID_ROOT_CAUSE,
+                VALID_RESOLUTION,
+                "Thabang Rakeng"
         );
 
-        verify(cases, times(1))
-                .save(any(InvestigationCase.class));
+        assertEquals("RESOLVED", updated.status);
+        assertEquals("Thabang Investigator", updated.assignedTo);
+        assertEquals(VALID_ROOT_CAUSE, updated.rootCause);
+        assertEquals(VALID_RESOLUTION, updated.resolution);
+        assertNotNull(updated.updatedAt);
+
+        verify(cases, times(1)).save(investigation);
+
+        ArgumentCaptor<InvestigationAudit> captor =
+                ArgumentCaptor.forClass(InvestigationAudit.class);
+
+        verify(audits, times(1)).save(captor.capture());
+
+        InvestigationAudit audit = captor.getValue();
+
+        assertEquals(1L, audit.investigationId);
+        assertEquals("UPDATED", audit.action);
+        assertEquals("Thabang Rakeng", audit.performedBy);
+        assertTrue(audit.details.contains("RESOLVED"));
+        assertTrue(audit.details.contains(VALID_RESOLUTION));
+    }
+
+    // TC-INV-013
+    @Test
+    void shouldRejectInvalidDetailsOnAlreadyResolvedCase() {
+        investigation.status = "RESOLVED";
+        investigation.rootCause = "leakage";
+        investigation.resolution = "in progress";
+
+        mockExistingInvestigation();
+
+        java.time.LocalDateTime originalUpdatedAt =
+                investigation.updatedAt;
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> service.update(
+                        1L,
+                        null,
+                        "New Investigator",
+                        null,
+                        null,
+                        "tester"
+                )
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals("RESOLVED", investigation.status);
+        assertEquals("leakage", investigation.rootCause);
+        assertEquals("in progress", investigation.resolution);
+        assertEquals(originalUpdatedAt, investigation.updatedAt);
+
+        verify(cases, never()).save(any());
+        verify(audits, never()).save(any());
+    }
+
+    // TC-INV-014
+    @Test
+    void shouldAllowValidCorrectionOnAlreadyResolvedCase() {
+        investigation.status = "RESOLVED";
+        investigation.rootCause = "leakage";
+        investigation.resolution = "in progress";
+
+        mockExistingInvestigation();
+
+        InvestigationCase updated = service.update(
+                1L,
+                "RESOLVED",
+                "Thabang Investigator",
+                VALID_ROOT_CAUSE,
+                VALID_RESOLUTION,
+                "tester"
+        );
+
+        assertEquals("RESOLVED", updated.status);
+        assertEquals(VALID_ROOT_CAUSE, updated.rootCause);
+        assertEquals(VALID_RESOLUTION, updated.resolution);
+
+        verify(cases, times(1)).save(investigation);
+        verify(audits, times(1))
+                .save(any(InvestigationAudit.class));
+    }
+    private void mockExistingInvestigation() {
+        when(cases.findById(1L))
+                .thenReturn(Optional.of(investigation));
+    }
+
+    private void assertRejectedResolution(
+            String status,
+            String rootCause,
+            String resolution,
+            String expectedOriginalStatus) {
+
+        java.time.LocalDateTime originalUpdatedAt =
+                investigation.updatedAt;
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> service.update(
+                        1L,
+                        status,
+                        null,
+                        rootCause,
+                        resolution,
+                        "tester"
+                )
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals(expectedOriginalStatus, investigation.status);
+        assertNull(investigation.rootCause);
+        assertNull(investigation.resolution);
+        assertEquals(
+                originalUpdatedAt,
+                investigation.updatedAt
+        );
+
+        verify(cases, never()).save(any());
+        verify(audits, never()).save(any());
     }
 }

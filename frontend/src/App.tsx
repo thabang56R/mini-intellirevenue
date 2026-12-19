@@ -1,3 +1,4 @@
+import InvestigationsPage from './pages/InvestigationsPage';
 import { useCallback, useEffect, useState } from 'react';
 import { dashboardApi } from './services/dashboard';
 import type {
@@ -55,7 +56,7 @@ function MetricCard({
 }
 
 function App() {
-  const [activePage, setActivePage] = useState<'dashboard' | 'ra' | 'pricing'>('dashboard');
+  const [activePage, setActivePage] = useState<'dashboard' | 'ra' | 'pricing' | 'investigations'>('dashboard');
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -132,7 +133,7 @@ function App() {
           <button type="button" className={`nav-link ${activePage === "dashboard" ? "active" : "muted"}`} onClick={() => setActivePage("dashboard")}>▦ &nbsp; Dashboard</button>
           <button type="button" className={`nav-link ${activePage === "pricing" ? "active" : "muted"}`} onClick={() => setActivePage("pricing")}>◈ &nbsp; Pricing Management</button>
           <button type="button" className={`nav-link ${activePage === "ra" ? "active" : "muted"}`} onClick={() => setActivePage("ra")}>◎ &nbsp; Revenue Assurance</button>
-          <div className="nav-link muted">◇ &nbsp; Investigations</div>
+          <button type="button" className={`nav-link ${activePage === "investigations" ? "active" : "muted"}`} onClick={() => setActivePage("investigations")}>Investigations</button>
           <div className="nav-link muted">▤ &nbsp; ML Optimization</div>
         </nav>
 
@@ -148,6 +149,8 @@ function App() {
           <PricingManagementPage />
         ) : activePage === "ra" ? (
           <RevenueAssurancePage />
+        ) : activePage === "investigations" ? (
+          <InvestigationsPage />
         ) : (
           <>
         <header className="topbar">
