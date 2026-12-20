@@ -148,7 +148,7 @@ function App() {
         }
       } catch (err) {
         if (!cancelled) {
-          setData(null);
+          // Preserve the last successful snapshot if a refresh fails.
           setError(
             err instanceof Error
               ? err.message
@@ -272,6 +272,8 @@ function App() {
             className="refresh-button"
             onClick={refresh}
             disabled={loading}
+            aria-busy={loading}
+            aria-label={loading ? 'Refreshing dashboard data' : 'Refresh dashboard data'}
           >
             {loading ? 'Loading...' : '↻ Refresh data'}
           </button>
@@ -279,11 +281,16 @@ function App() {
 
         {error && (
           <div className="error-banner" role="alert">
-            <strong>Unable to retrieve backend data</strong>
+            <strong>
+              {data
+                ? 'Dashboard refresh failed — showing last successful data'
+                : 'Unable to retrieve backend data'}
+            </strong>
             <p>{error}</p>
             <p>
-              Check that Spring Boot is running on port 8080
-              and that the database is accessible.
+              {data
+                ? 'The figures below may be outdated. Check the API connection and try refreshing again.'
+                : 'Check that Spring Boot is running on port 8080 and that the database is accessible.'}
             </p>
           </div>
         )}
