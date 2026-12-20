@@ -1463,3 +1463,106 @@ select:focus-visible {
     font-size: 23px;
   }
 }
+
+/* PHASE 11.8 BANKING SIDEBAR */
+
+.sidebar {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(4, 26, 44, .98) 0%,
+      rgba(5, 31, 49, .96) 30%,
+      rgba(5, 38, 57, .78) 56%,
+      rgba(4, 32, 49, .25) 100%
+    ),
+    url('/mini-intellirevenue-bank-sidebar.jpg')
+      center bottom / cover no-repeat;
+  color: #f5fbff;
+  border-right: 1px solid rgba(255,255,255,.08);
+}
+
+.sidebar .brand,
+.sidebar .nav-heading,
+.sidebar .bank-nav,
+.sidebar .sidebar-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.sidebar .bank-nav button.nav-link {
+  background: rgba(5, 26, 43, .30);
+  color: #dceaf0;
+  border: 1px solid transparent;
+  backdrop-filter: blur(5px);
+}
+
+.sidebar .bank-nav button.nav-link.active {
+  background: linear-gradient(110deg, #009b70, #087e62);
+  color: white;
+  box-shadow: 0 8px 24px rgba(0,25,20,.25);
+}
+
+.sidebar .bank-nav button.nav-link:not(.active):hover {
+  background: rgba(15,95,91,.55);
+  color: white;
+}
+
+.sidebar .sidebar-footer {
+  margin-top: auto;
+  background: rgba(3,24,39,.68);
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 12px;
+  padding: 15px 12px;
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    background:
+      linear-gradient(
+        110deg,
+        rgba(4,26,44,.97),
+        rgba(5,55,63,.89)
+      ),
+      url('/mini-intellirevenue-bank-sidebar.jpg')
+        center / cover no-repeat;
+  }
+}
+
+
+/* PHASE 11.8.3 STABLE BANKING BACKGROUND */
+
+@media (min-width: 701px) {
+  .sidebar {
+    background: #071a2f;
+    position: relative;
+    isolation: isolate;
+  }
+
+  .sidebar::before {
+    content: "";
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100vh;
+    margin-bottom: -100vh;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(4,26,44,.99) 0%,
+        rgba(4,26,44,.94) 30%,
+        rgba(4,26,44,.75) 55%,
+        rgba(4,26,44,.15) 100%
+      ),
+      url('/mini-intellirevenue-bank-sidebar.jpg')
+        center bottom / cover no-repeat;
+    z-index: -1;
+  }
+
+  .sidebar .sidebar-footer {
+    background: rgba(4,26,44,.78);
+  }
+}
