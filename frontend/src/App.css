@@ -954,3 +954,512 @@ th, td {
     grid-template-columns: 1fr;
   }
 }
+
+/* BANKING THEME PHASE 11.5 */
+
+:root {
+  --bank-navy: #071c31;
+  --bank-navy-light: #102e48;
+  --bank-green: #07865e;
+  --bank-green-bright: #21bf8b;
+  --bank-border: #e1e9ee;
+  --bank-muted: #64758a;
+  --bank-background: #f3f7f9;
+}
+
+body {
+  background: var(--bank-background);
+  color: #12273d;
+}
+
+.app-shell {
+  background: var(--bank-background);
+}
+
+.sidebar {
+  background: linear-gradient(165deg, #071a2f 0%, #0d2b45 100%);
+  box-shadow: 5px 0 24px rgba(7, 28, 49, .08);
+}
+
+.brand {
+  padding-bottom: 35px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  margin-bottom: 24px;
+}
+
+.brand-symbol {
+  padding: 0;
+  background: transparent;
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  display: block;
+  width: 51px;
+  height: 51px;
+  border-radius: 13px;
+}
+
+.brand strong {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.35px;
+  color: #ffffff;
+}
+
+.brand span {
+  color: #a6c0ce;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.nav-heading {
+  color: #8ca9b9;
+}
+
+.sidebar nav button.nav-link {
+  border-radius: 10px;
+  margin-bottom: 7px;
+  transition: background .2s ease, color .2s ease;
+}
+
+.sidebar nav button.nav-link.active {
+  background: linear-gradient(110deg, #07865e, #0b9e70);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 120, 80, .22);
+}
+
+.sidebar nav button.nav-link:not(.active):hover {
+  background: rgba(255,255,255,.09);
+  color: #ffffff;
+}
+
+.sidebar-footer {
+  border-top-color: rgba(255,255,255,.14);
+}
+
+.status-dot {
+  background: #27d59c;
+  box-shadow: 0 0 0 4px rgba(39,213,156,.12);
+}
+
+.main-content {
+  padding: 34px 38px;
+}
+
+.topbar {
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--bank-border);
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  color: var(--bank-green);
+  font-weight: 800;
+}
+
+h1 {
+  color: #10273c;
+  font-size: clamp(25px, 2.2vw, 34px);
+  font-weight: 800;
+  letter-spacing: -.7px;
+}
+
+.subtitle,
+.panel-heading p {
+  color: var(--bank-muted);
+}
+
+.refresh-button {
+  background: var(--bank-green);
+  border-radius: 10px;
+  padding: 13px 20px;
+  font-weight: 700;
+  box-shadow: 0 5px 15px rgba(7,134,94,.14);
+}
+
+.refresh-button:hover:not(:disabled) {
+  background: #066d4e;
+}
+
+.metric-card,
+.panel {
+  border: 1px solid var(--bank-border);
+  border-radius: 15px;
+  box-shadow: 0 6px 22px rgba(10,38,58,.045);
+}
+
+.metric-card {
+  padding: 24px;
+  border-top-width: 4px;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(10,38,58,.09);
+}
+
+.metric-card.success {
+  border-top-color: #07976a;
+  background: linear-gradient(145deg, #ffffff, #f1fcf7);
+}
+
+.metric-card.warning {
+  border-top-color: #e7a23a;
+  background: linear-gradient(145deg, #ffffff, #fffaf1);
+}
+
+.metric-card.danger {
+  border-top-color: #dc6570;
+  background: linear-gradient(145deg, #ffffff, #fff5f6);
+}
+
+.metric-label {
+  color: #607389;
+  font-weight: 600;
+}
+
+.metric-value {
+  color: #0e263b;
+  font-weight: 800;
+  letter-spacing: -.6px;
+}
+
+.metric-detail {
+  color: #708398;
+}
+
+.panel {
+  padding: 26px;
+}
+
+.panel h2 {
+  color: #122b41;
+  font-weight: 750;
+}
+
+.progress-track {
+  height: 10px;
+  background: #e8f0f3;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, #0a7b66, #20b48c);
+}
+
+.investigation-list > div,
+.reconciliation-note {
+  border-bottom-color: #e9eff2;
+}
+
+.count-pill,
+.status-pill {
+  background: #fff1d9;
+  color: #906011;
+}
+
+th {
+  background: #f1f6f8;
+  color: #52687a;
+  font-weight: 700;
+}
+
+tbody tr:hover {
+  background: #f7fafb;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #35c89a;
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .main-content {
+    padding: 25px 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .brand {
+    margin-bottom: 0;
+    border-bottom: none;
+  }
+
+  .main-content {
+    padding: 20px 14px;
+  }
+
+  .topbar {
+    padding-bottom: 18px;
+  }
+}
+
+/* PHASE 11.5.3 DASHBOARD SECTIONS */
+
+.dashboard-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 30px 0 16px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #dce6eb;
+}
+
+.section-kicker {
+  display: block;
+  color: #07865e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  margin-bottom: 7px;
+}
+
+.dashboard-section-heading h2 {
+  margin: 0;
+  color: #10273c;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -.3px;
+}
+
+.dashboard-section-heading p {
+  margin: 6px 0 0;
+  color: #708398;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .dashboard-section-heading h2 {
+    font-size: 18px;
+  }
+}
+
+/* PHASE 11.5.4 NAVIGATION */
+
+.bank-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar .bank-nav .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 47px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.bank-nav .nav-icon {
+  flex-shrink: 0;
+  opacity: .85;
+}
+
+.bank-nav .nav-link.active .nav-icon {
+  opacity: 1;
+}
+
+.bank-nav .nav-link span {
+  flex: 1;
+}
+
+.bank-nav .nav-coming-soon {
+  color: #8098aa;
+  cursor: not-allowed;
+  opacity: .75;
+}
+
+.bank-nav .nav-coming-soon small {
+  font-size: 10px;
+  color: #9bb1c0;
+  border: 1px solid rgba(255,255,255,.18);
+  padding: 3px 6px;
+  border-radius: 5px;
+}
+
+@media (max-width: 700px) {
+  .sidebar .bank-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sidebar .bank-nav .nav-link {
+    min-height: 44px;
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .sidebar .bank-nav .nav-coming-soon {
+    grid-column: 1 / -1;
+  }
+
+  .sidebar .nav-heading {
+    display: block;
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 390px) {
+  .sidebar .bank-nav {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* PHASE 11.5.5 BANKING PAGE CONSISTENCY */
+
+:root {
+  --bank-navy: #10273c;
+  --bank-emerald: #087f61;
+  --bank-border: #dce6eb;
+  --bank-muted: #708398;
+  --bank-surface: #ffffff;
+}
+
+/* Unified financial workspace panels */
+
+.pricing-page .panel,
+.ra-page .panel,
+.investigations-page .panel,
+.investigation-table-panel,
+.investigation-details {
+  background: var(--bank-surface);
+  border: 1px solid var(--bank-border);
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(16, 39, 60, .045);
+}
+
+/* Financial reporting headings */
+
+.pricing-page h1,
+.ra-page h1,
+.investigations-page h1 {
+  color: var(--bank-navy);
+  letter-spacing: -.5px;
+}
+
+.pricing-page .panel h2,
+.ra-page .panel h2,
+.investigations-page .panel h2 {
+  color: var(--bank-navy);
+  font-weight: 750;
+}
+
+/* Consistent financial tables */
+
+.pricing-page table,
+.ra-page table,
+.investigations-page table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pricing-page th,
+.ra-page th,
+.investigations-page th {
+  background: #f1f6f7;
+  color: #516b7c;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .45px;
+}
+
+.pricing-page td,
+.ra-page td,
+.investigations-page td {
+  border-bottom: 1px solid #e9eff2;
+}
+
+.pricing-page tbody tr:hover,
+.ra-page tbody tr:hover,
+.investigations-page tbody tr:hover {
+  background: #f5faf8;
+}
+
+/* Financial form controls */
+
+.pricing-page input,
+.pricing-page select,
+.ra-page input,
+.ra-page select,
+.investigations-page input,
+.investigations-page select,
+.investigations-page textarea {
+  border-color: var(--bank-border);
+  border-radius: 9px;
+}
+
+.pricing-page input:focus-visible,
+.pricing-page select:focus-visible,
+.ra-page input:focus-visible,
+.ra-page select:focus-visible,
+.investigations-page input:focus-visible,
+.investigations-page select:focus-visible,
+.investigations-page textarea:focus-visible {
+  outline: 2px solid rgba(8, 127, 97, .45);
+  outline-offset: 2px;
+}
+
+/* Consistent primary actions */
+
+.pricing-page .refresh-button,
+.ra-page .refresh-button,
+.investigations-page .refresh-button,
+.investigations-page .investigation-save-button {
+  background: var(--bank-emerald);
+  color: #fff;
+  border-radius: 9px;
+}
+
+.pricing-page .refresh-button:hover:not(:disabled),
+.ra-page .refresh-button:hover:not(:disabled),
+.investigations-page .refresh-button:hover:not(:disabled),
+.investigations-page .investigation-save-button:hover:not(:disabled) {
+  background: #066b52;
+}
+
+/* Investigation summaries */
+
+.investigation-stat,
+.pricing-details-grid > div,
+.investigation-detail-grid > div {
+  border-color: var(--bank-border);
+  border-radius: 11px;
+}
+
+.investigation-stat strong {
+  color: var(--bank-navy);
+}
+
+/* Responsive financial workspaces */
+
+@media (max-width: 700px) {
+  .pricing-page .panel,
+  .ra-page .panel,
+  .investigations-page .panel {
+    padding: 16px;
+  }
+
+  .pricing-page .table-scroll,
+  .ra-page .table-scroll,
+  .investigations-page .table-scroll {
+    overflow-x: auto;
+  }
+
+  .pricing-page h1,
+  .ra-page h1,
+  .investigations-page h1 {
+    font-size: 23px;
+  }
+}

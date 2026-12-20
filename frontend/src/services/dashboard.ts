@@ -5,6 +5,7 @@ import type {
   ExceptionReport,
   ExceptionStatus,
   ReconciliationSummary,
+  RevenueAssuranceKpis,
 } from '../types/revenueAssurance';
 
 export const dashboardApi = {
@@ -35,6 +36,11 @@ export const dashboardApi = {
     );
   },
 
+  getKpis(): Promise<RevenueAssuranceKpis> {
+    return apiRequest<RevenueAssuranceKpis>(
+      '/api/ra/reports/kpis'
+    );
+  },
   getReconciliation(): Promise<ReconciliationSummary> {
     return apiRequest<ReconciliationSummary>(
       '/api/recompute/summary'

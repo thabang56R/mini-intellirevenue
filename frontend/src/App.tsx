@@ -5,6 +5,7 @@ import type {
   RevenueAssuranceSummary,
   ExceptionReport,
   ReconciliationSummary,
+  RevenueAssuranceKpis,
 } from './types/revenueAssurance';
 import RevenueAssurancePage from './pages/RevenueAssurancePage';
 import PricingManagementPage from './pages/PricingManagementPage';
@@ -14,6 +15,7 @@ type DashboardData = {
   summary: RevenueAssuranceSummary;
   exceptions: ExceptionReport;
   reconciliation: ReconciliationSummary;
+  kpis: RevenueAssuranceKpis;
 };
 
 const currency = new Intl.NumberFormat('en-ZA', {
@@ -55,6 +57,63 @@ function MetricCard({
   );
 }
 
+type NavIconName = 'dashboard' | 'pricing' | 'assurance' | 'investigations' | 'ml';
+
+function NavIcon({ name }: { name: NavIconName }) {
+  const paths: Record<NavIconName, React.ReactNode> = {
+    dashboard: (
+      <>
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </>
+    ),
+    pricing: (
+      <>
+        <path d="M3 17l6-6 4 4 8-8" />
+        <path d="M15 7h6v6" />
+      </>
+    ),
+    assurance: (
+      <>
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="m9 12 2 2 4-4" />
+      </>
+    ),
+    investigations: (
+      <>
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m16 16 5 5" />
+        <path d="M8 10.5h5" />
+      </>
+    ),
+    ml: (
+      <>
+        <rect x="4" y="4" width="16" height="16" rx="3" />
+        <path d="M9 9h6v6H9z" />
+        <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" />
+      </>
+    ),
+  };
+
+  return (
+    <svg
+      className="nav-icon"
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {paths[name]}
+    </svg>
+  );
+}
 function App() {
   const [activePage, setActivePage] = useState<'dashboard' | 'ra' | 'pricing' | 'investigations'>('dashboard');
   const [data, setData] = useState<DashboardData | null>(null);
@@ -75,15 +134,16 @@ function App() {
       setError(null);
 
       try {
-        const [summary, exceptions, reconciliation] =
+        const [summary, exceptions, reconciliation, kpis] =
           await Promise.all([
             dashboardApi.getSummary(),
             dashboardApi.getExceptions(),
             dashboardApi.getReconciliation(),
+            dashboardApi.getKpis(),
           ]);
 
         if (!cancelled) {
-          setData({ summary, exceptions, reconciliation });
+          setData({ summary, exceptions, reconciliation, kpis });
           setLastUpdated(new Date());
         }
       } catch (err) {
@@ -112,6 +172,7 @@ function App() {
   const summary = data?.summary;
   const reconciliation = data?.reconciliation;
   const exceptions = data?.exceptions;
+  const kpis = data?.kpis;
 
   const productLeakage = Object.entries(
     summary?.leakageByProduct ?? {}
@@ -121,7 +182,13 @@ function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-symbol">IR</div>
+          <div className="brand-symbol">
+            <img
+              src="/mini-intellirevenue-logo.svg"
+              alt="Mini-IntelliRevenue logo"
+              className="brand-logo"
+            />
+          </div>
           <div>
             <strong>Mini-IntelliRevenue</strong>
             <span>Pricing & Revenue Assurance</span>
@@ -129,12 +196,52 @@ function App() {
         </div>
 
         <div className="nav-heading">WORKSPACE</div>
-        <nav aria-label="Main navigation">
-          <button type="button" className={`nav-link ${activePage === "dashboard" ? "active" : "muted"}`} onClick={() => setActivePage("dashboard")}>▦ &nbsp; Dashboard</button>
-          <button type="button" className={`nav-link ${activePage === "pricing" ? "active" : "muted"}`} onClick={() => setActivePage("pricing")}>◈ &nbsp; Pricing Management</button>
-          <button type="button" className={`nav-link ${activePage === "ra" ? "active" : "muted"}`} onClick={() => setActivePage("ra")}>◎ &nbsp; Revenue Assurance</button>
-          <button type="button" className={`nav-link ${activePage === "investigations" ? "active" : "muted"}`} onClick={() => setActivePage("investigations")}>Investigations</button>
-          <div className="nav-link muted">▤ &nbsp; ML Optimization</div>
+        <nav aria-label="Main navigation" className="bank-nav">
+          <button
+            type="button"
+            className={`nav-link ${activePage === 'dashboard' ? 'active' : 'muted'}`}
+            aria-current={activePage === 'dashboard' ? 'page' : undefined}
+            onClick={() => setActivePage('dashboard')}
+          >
+            <NavIcon name="dashboard" />
+            <span>Dashboard</span>
+          </button>
+
+          <button
+            type="button"
+            className={`nav-link ${activePage === 'pricing' ? 'active' : 'muted'}`}
+            aria-current={activePage === 'pricing' ? 'page' : undefined}
+            onClick={() => setActivePage('pricing')}
+          >
+            <NavIcon name="pricing" />
+            <span>Pricing Management</span>
+          </button>
+
+          <button
+            type="button"
+            className={`nav-link ${activePage === 'ra' ? 'active' : 'muted'}`}
+            aria-current={activePage === 'ra' ? 'page' : undefined}
+            onClick={() => setActivePage('ra')}
+          >
+            <NavIcon name="assurance" />
+            <span>Revenue Assurance</span>
+          </button>
+
+          <button
+            type="button"
+            className={`nav-link ${activePage === 'investigations' ? 'active' : 'muted'}`}
+            aria-current={activePage === 'investigations' ? 'page' : undefined}
+            onClick={() => setActivePage('investigations')}
+          >
+            <NavIcon name="investigations" />
+            <span>Investigations</span>
+          </button>
+
+          <div className="nav-link muted nav-coming-soon" aria-disabled="true">
+            <NavIcon name="ml" />
+            <span>ML Optimisation</span>
+            <small>Soon</small>
+          </div>
         </nav>
 
         <div className="sidebar-footer">
@@ -187,8 +294,16 @@ function App() {
           </div>
         )}
 
-        {data && summary && reconciliation && exceptions && (
+        {data && summary && reconciliation && exceptions && kpis && (
           <>
+            <div className="dashboard-section-heading">
+              <div>
+                <span className="section-kicker">FINANCIAL OPERATIONS</span>
+                <h2>Transaction Overview</h2>
+                <p>Latest reconciliation results and revenue differences</p>
+              </div>
+            </div>
+
             <section className="metrics-grid" aria-label="Key metrics">
               <MetricCard
                 label="Processed Transactions"
@@ -226,6 +341,40 @@ function App() {
               />
             </section>
 
+            <div className="dashboard-section-heading">
+              <div>
+                <span className="section-kicker">PERFORMANCE MONITORING</span>
+                <h2>Revenue Assurance Performance</h2>
+                <p>Reconciliation accuracy, leakage and investigation resolution</p>
+              </div>
+            </div>
+
+            <section className="metrics-grid" aria-label="Revenue Assurance KPI rates">
+              <MetricCard
+                label="Pass Rate"
+                value={`${Number(kpis.passRate).toFixed(2)}%`}
+                detail="Transactions passing reconciliation"
+                tone="success"
+              />
+              <MetricCard
+                label="Undercharge Rate"
+                value={`${Number(kpis.underchargeRate).toFixed(2)}%`}
+                detail="Transactions with revenue leakage"
+                tone="danger"
+              />
+              <MetricCard
+                label="Exception Rate"
+                value={`${Number(kpis.exceptionRate).toFixed(2)}%`}
+                detail="Transactions requiring review"
+                tone="warning"
+              />
+              <MetricCard
+                label="Investigation Resolution Rate"
+                value={`${Number(kpis.investigationResolutionRate).toFixed(2)}%`}
+                detail="Resolved investigation cases"
+                tone="success"
+              />
+            </section>
             <div className="content-grid">
               <section className="panel">
                 <div className="panel-heading">

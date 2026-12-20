@@ -1,3 +1,21 @@
+export interface RevenueAssuranceKpis {
+  totalTransactions: number;
+  passedTransactions: number;
+  undercharges: number;
+  overcharges: number;
+  reconciliationExceptions: number;
+  passRate: number;
+  underchargeRate: number;
+  overchargeRate: number;
+  exceptionRate: number;
+  totalUndercharged: number;
+  totalOvercharged: number;
+  netLeakage: number;
+  openInvestigations: number;
+  inProgressInvestigations: number;
+  resolvedInvestigations: number;
+  investigationResolutionRate: number;
+}
 export interface RevenueAssuranceSummary {
   totalTransactions: number;
   passedTransactions: number;
