@@ -1992,3 +1992,39 @@ select:focus-visible {
     align-self: flex-start;
   }
 }
+
+
+/* PHASE 11.9.4 DASHBOARD EXCEPTION BADGES */
+
+.exceptions-panel .phase1194-exception-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+}
+
+.exceptions-panel .phase1194-exception-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.exceptions-panel .phase1194-exception-status.missing-actual {
+  background: #fff0f1;
+  border: 1px solid #f3cbd0;
+  color: #bb4051;
+}
+
+.exceptions-panel .phase1194-exception-status.no-valid-price {
+  background: #fff5e5;
+  border: 1px solid #f1dfbc;
+  color: #a36b17;
+}

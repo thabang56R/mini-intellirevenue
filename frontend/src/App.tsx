@@ -565,7 +565,15 @@ function App() {
                           <td>{item.product ?? '—'}</td>
                           <td>{item.glCode ?? '—'}</td>
                           <td>
-                            <span className="status-pill">
+                            <span
+                              className={`status-pill phase1194-exception-status ${
+                                item.status === 'MISSING_ACTUAL'
+                                  ? 'missing-actual'
+                                  : item.status === 'NO_VALID_PRICE'
+                                    ? 'no-valid-price'
+                                    : ''
+                              }`}
+                            >
                               {item.status.replace(/_/g, ' ')}
                             </span>
                           </td>
