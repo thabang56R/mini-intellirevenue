@@ -1858,3 +1858,137 @@ select:focus-visible {
     padding: 20px;
   }
 }
+
+
+/* PHASE 11.9.3 PREMIUM EXCEPTIONS TABLE */
+
+.exceptions-panel {
+  padding: 26px;
+  overflow: hidden;
+}
+
+.exceptions-panel .panel-heading {
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.exceptions-panel .panel-heading h2 {
+  color: #102b42;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.exceptions-panel .panel-heading p {
+  color: #718396;
+  line-height: 1.6;
+}
+
+.exceptions-panel .count-pill {
+  flex-shrink: 0;
+  padding: 8px 13px;
+  border: 1px solid #f3dfb7;
+  border-radius: 999px;
+  background: #fff5e6;
+  color: #a66c16;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.exceptions-panel .table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e6edf2;
+  border-radius: 13px;
+}
+
+.exceptions-panel table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.exceptions-panel thead {
+  background: #f3f7fa;
+}
+
+.exceptions-panel th {
+  padding: 17px 16px;
+  color: #526b80;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.exceptions-panel td {
+  padding: 18px 16px;
+  color: #203a4e;
+  font-size: 12px;
+  font-weight: 500;
+  border-top: 1px solid #edf1f5;
+  vertical-align: middle;
+}
+
+.exceptions-panel tbody tr {
+  transition: background-color 160ms ease;
+}
+
+.exceptions-panel tbody tr:hover {
+  background: #f5faf8;
+}
+
+.exceptions-panel td:first-child {
+  color: #0b786b;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.exceptions-panel .status-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #fff2dd;
+  border: 1px solid #f2ddb7;
+  color: #9d681b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+}
+
+.exceptions-panel td:nth-child(5),
+.exceptions-panel td:nth-child(6) {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.exceptions-panel td:last-child {
+  color: #64798b;
+  white-space: nowrap;
+}
+
+.exceptions-panel .empty-state {
+  padding: 32px 20px;
+  text-align: center;
+  color: #8193a2;
+}
+
+@media (max-width: 700px) {
+  .exceptions-panel {
+    padding: 18px;
+  }
+
+  .exceptions-panel .panel-heading {
+    flex-wrap: wrap;
+  }
+
+  .exceptions-panel .count-pill {
+    align-self: flex-start;
+  }
+}
