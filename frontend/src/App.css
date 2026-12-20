@@ -2028,3 +2028,155 @@ select:focus-visible {
   border: 1px solid #f1dfbc;
   color: #a36b17;
 }
+
+
+/* PHASE 11.9.5 RESPONSIVE DASHBOARD */
+
+/* Prevent flexible dashboard children from overflowing */
+.main-content,
+.metrics-grid,
+.content-grid,
+.reconciliation-performance-grid {
+  min-width: 0;
+}
+
+.metrics-grid > *,
+.content-grid > *,
+.reconciliation-performance-grid > * {
+  min-width: 0;
+}
+
+/* Keep long financial values within KPI cards */
+.metric-card .metric-value {
+  overflow-wrap: anywhere;
+}
+
+/* Ensure data tables scroll inside their panels */
+.exceptions-panel .table-scroll {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+}
+
+/* Tablet refinements */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .main-content {
+    padding: 26px 24px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Mobile dashboard refinements */
+@media (max-width: 700px) {
+  .app-shell {
+    display: block;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 18px 16px;
+  }
+
+  .sidebar .brand {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+  }
+
+  .sidebar .bank-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sidebar .bank-nav button.nav-link {
+    min-width: 0;
+    min-height: 46px;
+    margin-bottom: 0;
+    padding: 10px;
+    line-height: 1.3;
+  }
+
+  .main-content {
+    padding: 20px 14px;
+  }
+
+  .topbar {
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .topbar .refresh-button {
+    align-self: flex-start;
+  }
+
+  .metrics-grid,
+  .content-grid,
+  .reconciliation-performance-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .metric-card .metric-value {
+    font-size: clamp(24px, 7vw, 30px);
+  }
+
+  .dashboard-section-heading h2 {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  .reconciliation-performance-panel {
+    padding: 20px;
+  }
+
+  .reconciliation-performance-item {
+    padding: 16px;
+  }
+
+  .content-grid .panel {
+    padding: 20px;
+  }
+
+  .exceptions-panel {
+    padding: 18px;
+  }
+
+  .exceptions-panel .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dashboard-footer {
+    gap: 8px;
+  }
+}
+
+/* Compact mobile screens */
+@media (max-width: 390px) {
+  .sidebar .bank-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar .bank-nav button.nav-link {
+    min-height: 42px;
+  }
+
+  .main-content {
+    padding: 16px 12px;
+  }
+
+  .metric-card {
+    padding: 18px;
+  }
+
+  .exceptions-panel,
+  .reconciliation-performance-panel,
+  .content-grid .panel {
+    padding: 16px;
+  }
+}
