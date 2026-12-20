@@ -1,4 +1,4 @@
-import InvestigationsPage from './pages/InvestigationsPage';
+﻿import InvestigationsPage from './pages/InvestigationsPage';
 import { useCallback, useEffect, useState } from 'react';
 import { dashboardApi } from './services/dashboard';
 import type {
@@ -9,6 +9,7 @@ import type {
 } from './types/revenueAssurance';
 import RevenueAssurancePage from './pages/RevenueAssurancePage';
 import PricingManagementPage from './pages/PricingManagementPage';
+import MlOptimisationPage from './pages/MlOptimisationPage';
 import './App.css';
 
 type DashboardData = {
@@ -26,11 +27,11 @@ const currency = new Intl.NumberFormat('en-ZA', {
 const integer = new Intl.NumberFormat('en-ZA');
 
 function formatMoney(value: number | null | undefined) {
-  return value == null ? '—' : currency.format(value);
+  return value == null ? 'â€”' : currency.format(value);
 }
 
 function formatDate(value: string | null) {
-  if (!value) return '—';
+  if (!value) return 'â€”';
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? value
@@ -115,7 +116,7 @@ function NavIcon({ name }: { name: NavIconName }) {
   );
 }
 function App() {
-  const [activePage, setActivePage] = useState<'dashboard' | 'ra' | 'pricing' | 'investigations'>('dashboard');
+  const [activePage, setActivePage] = useState<'dashboard' | 'ra' | 'pricing' | 'investigations' | 'ml'>('dashboard');
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -237,11 +238,15 @@ function App() {
             <span>Investigations</span>
           </button>
 
-          <div className="nav-link muted nav-coming-soon" aria-disabled="true">
+          <button
+            type="button"
+            className={`nav-link ${activePage === 'ml' ? 'active' : 'muted'}`}
+            aria-current={activePage === 'ml' ? 'page' : undefined}
+            onClick={() => setActivePage('ml')}
+          >
             <NavIcon name="ml" />
             <span>ML Optimisation</span>
-            <small>Soon</small>
-          </div>
+          </button>
         </nav>
 
         <div className="sidebar-footer">
@@ -258,6 +263,8 @@ function App() {
           <RevenueAssurancePage />
         ) : activePage === "investigations" ? (
           <InvestigationsPage />
+        ) : activePage === "ml" ? (
+          <MlOptimisationPage />
         ) : (
           <>
         <header className="topbar">
@@ -275,7 +282,7 @@ function App() {
             aria-busy={loading}
             aria-label={loading ? 'Refreshing dashboard data' : 'Refresh dashboard data'}
           >
-            {loading ? 'Loading...' : '↻ Refresh data'}
+            {loading ? 'Loading...' : 'â†» Refresh data'}
           </button>
         </header>
 
@@ -283,7 +290,7 @@ function App() {
           <div className="error-banner" role="alert">
             <strong>
               {data
-                ? 'Dashboard refresh failed — showing last successful data'
+                ? 'Dashboard refresh failed â€” showing last successful data'
                 : 'Unable to retrieve backend data'}
             </strong>
             <p>{error}</p>
@@ -569,8 +576,8 @@ function App() {
                       exceptions.exceptions.map((item) => (
                         <tr key={item.id}>
                           <td>#{item.chargeRecordId}</td>
-                          <td>{item.product ?? '—'}</td>
-                          <td>{item.glCode ?? '—'}</td>
+                          <td>{item.product ?? 'â€”'}</td>
+                          <td>{item.glCode ?? 'â€”'}</td>
                           <td>
                             <span
                               className={`status-pill phase1194-exception-status ${
