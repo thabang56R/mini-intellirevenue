@@ -31,7 +31,7 @@ class RevenueAssuranceApiValidationTest {
                         mock(RevenueAssuranceReportService.class),
                         exceptions,
                     mock(za.co.miniintellirevenue.service.RevenueAssuranceAnalyticsService.class),
-                    mock(za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService.class)
+                    mock(za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService.class), mock(za.co.miniintellirevenue.service.RevenueAssuranceKpiService.class)
                 );
 
         mockMvc = MockMvcBuilders.standaloneSetup(controller)

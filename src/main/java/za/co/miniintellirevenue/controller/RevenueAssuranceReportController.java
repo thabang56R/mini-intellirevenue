@@ -20,18 +20,21 @@ public class RevenueAssuranceReportController {
     private final RevenueAssuranceReportService service;
     private final RevenueAssuranceExceptionService exceptionService;
     private final RevenueAssuranceAnalyticsService analyticsService;
+    private final za.co.miniintellirevenue.service.RevenueAssuranceKpiService kpiService;
     private final za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService historyAnalyticsService;
 
     public RevenueAssuranceReportController(
             RevenueAssuranceReportService service,
             RevenueAssuranceExceptionService exceptionService,
             RevenueAssuranceAnalyticsService analyticsService,
-            za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService historyAnalyticsService) {
+            za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService historyAnalyticsService,
+            za.co.miniintellirevenue.service.RevenueAssuranceKpiService kpiService) {
 
         this.service = service;
         this.exceptionService = exceptionService;
         this.analyticsService = analyticsService;
         this.historyAnalyticsService = historyAnalyticsService;
+        this.kpiService = kpiService;
     }
 
     @GetMapping("/summary")
@@ -73,5 +76,10 @@ public class RevenueAssuranceReportController {
             historicalAnalytics() {
         return historyAnalyticsService.observations();
     }
-}
 
+    @GetMapping("/kpis")
+    public za.co.miniintellirevenue.service.RevenueAssuranceKpiService.KpiSummary
+            kpis() {
+        return kpiService.summary();
+    }
+}

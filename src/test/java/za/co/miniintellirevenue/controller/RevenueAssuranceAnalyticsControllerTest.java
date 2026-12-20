@@ -32,7 +32,7 @@ class RevenueAssuranceAnalyticsControllerTest {
                 reportService,
                 exceptionService,
                 analyticsService,
-                mock(za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService.class)
+                mock(za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService.class), mock(za.co.miniintellirevenue.service.RevenueAssuranceKpiService.class)
         );
     }
 
@@ -143,7 +143,7 @@ class RevenueAssuranceAnalyticsControllerTest {
                 reportService,
                 exceptionService,
                 analyticsService,
-                historyService
+                historyService, mock(za.co.miniintellirevenue.service.RevenueAssuranceKpiService.class)
         );
 
         var expected = java.util.List.of(
@@ -182,4 +182,60 @@ class RevenueAssuranceAnalyticsControllerTest {
                 mapping.value()
         );
     }
-}
+
+    @Test
+    void kpiEndpointDelegatesToKpiService() {
+
+        var kpiService = mock(
+                za.co.miniintellirevenue.service.RevenueAssuranceKpiService.class
+        );
+
+        var kpiController = new RevenueAssuranceReportController(
+                reportService,
+                exceptionService,
+                analyticsService,
+                mock(za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService.class),
+                kpiService
+        );
+
+        var expected =
+                new za.co.miniintellirevenue.service.RevenueAssuranceKpiService.KpiSummary(
+                        100, 93, 5, 0, 2,
+                        new java.math.BigDecimal("93.00"),
+                        new java.math.BigDecimal("5.00"),
+                        new java.math.BigDecimal("0.00"),
+                        new java.math.BigDecimal("2.00"),
+                        new java.math.BigDecimal("15.00"),
+                        java.math.BigDecimal.ZERO,
+                        new java.math.BigDecimal("15.00"),
+                        0, 0, 1,
+                        new java.math.BigDecimal("100.00")
+                );
+
+        when(kpiService.summary()).thenReturn(expected);
+
+        assertSame(expected, kpiController.kpis());
+
+        verify(kpiService).summary();
+        verifyNoInteractions(
+                reportService,
+                exceptionService,
+                analyticsService
+        );
+    }
+
+    @Test
+    void kpiEndpointHasCorrectMapping() throws Exception {
+
+        Method method = RevenueAssuranceReportController.class
+                .getMethod("kpis");
+
+        GetMapping mapping = method.getAnnotation(GetMapping.class);
+
+        assertNotNull(mapping);
+
+        assertArrayEquals(
+                new String[]{"/kpis"},
+                mapping.value()
+        );
+    }}
