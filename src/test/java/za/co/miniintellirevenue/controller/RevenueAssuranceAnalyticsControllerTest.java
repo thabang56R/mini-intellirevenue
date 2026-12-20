@@ -31,7 +31,8 @@ class RevenueAssuranceAnalyticsControllerTest {
         controller = new RevenueAssuranceReportController(
                 reportService,
                 exceptionService,
-                analyticsService
+                analyticsService,
+                mock(za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService.class)
         );
     }
 
@@ -77,7 +78,9 @@ class RevenueAssuranceAnalyticsControllerTest {
         controller.summary();
 
         verify(reportService).summary();
-        verifyNoInteractions(analyticsService);
+        verifyNoInteractions(analyticsService,
+                mock(za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService.class)
+        );
     }
 
     @Test
@@ -85,7 +88,9 @@ class RevenueAssuranceAnalyticsControllerTest {
         controller.exceptions(null, null);
 
         verify(exceptionService).findExceptions(null, null);
-        verifyNoInteractions(analyticsService);
+        verifyNoInteractions(analyticsService,
+                mock(za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService.class)
+        );
     }
 
     @Test
@@ -124,6 +129,56 @@ class RevenueAssuranceAnalyticsControllerTest {
         assertNotNull(mapping);
         assertArrayEquals(
                 new String[]{expectedPath},
+                mapping.value()
+        );
+    }
+
+    @Test
+    void historyEndpointDelegatesToHistoryService() {
+        var historyService = mock(
+                za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService.class
+        );
+
+        var historyController = new RevenueAssuranceReportController(
+                reportService,
+                exceptionService,
+                analyticsService,
+                historyService
+        );
+
+        var expected = java.util.List.of(
+                new za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService.HistoricalObservation(
+                        java.time.LocalDate.of(2026, 12, 17),
+                        "SAVINGS",
+                        3, 1, 1, 1, 0,
+                        new java.math.BigDecimal("15.00"),
+                        new java.math.BigDecimal("5.00"),
+                        new java.math.BigDecimal("10.00")
+                )
+        );
+
+        when(historyService.observations()).thenReturn(expected);
+
+        assertSame(expected, historyController.historicalAnalytics());
+
+        verify(historyService).observations();
+        verifyNoInteractions(
+                reportService,
+                exceptionService,
+                analyticsService
+        );
+    }
+
+    @Test
+    void historyEndpointHasCorrectMapping() throws Exception {
+        Method method = RevenueAssuranceReportController.class
+                .getMethod("historicalAnalytics");
+
+        GetMapping mapping = method.getAnnotation(GetMapping.class);
+
+        assertNotNull(mapping);
+        assertArrayEquals(
+                new String[]{"/analytics/history"},
                 mapping.value()
         );
     }

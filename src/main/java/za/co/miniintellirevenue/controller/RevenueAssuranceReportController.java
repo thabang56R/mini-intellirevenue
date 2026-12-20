@@ -20,15 +20,18 @@ public class RevenueAssuranceReportController {
     private final RevenueAssuranceReportService service;
     private final RevenueAssuranceExceptionService exceptionService;
     private final RevenueAssuranceAnalyticsService analyticsService;
+    private final za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService historyAnalyticsService;
 
     public RevenueAssuranceReportController(
             RevenueAssuranceReportService service,
             RevenueAssuranceExceptionService exceptionService,
-            RevenueAssuranceAnalyticsService analyticsService) {
+            RevenueAssuranceAnalyticsService analyticsService,
+            za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService historyAnalyticsService) {
 
         this.service = service;
         this.exceptionService = exceptionService;
         this.analyticsService = analyticsService;
+        this.historyAnalyticsService = historyAnalyticsService;
     }
 
     @GetMapping("/summary")
@@ -62,6 +65,13 @@ public class RevenueAssuranceReportController {
     public java.util.List<RevenueAssuranceAnalyticsService.DailyLeakage>
             trendAnalytics() {
         return analyticsService.trends();
+    }
+
+    @GetMapping("/analytics/history")
+    public java.util.List<
+            za.co.miniintellirevenue.service.RevenueAssuranceHistoryAnalyticsService.HistoricalObservation>
+            historicalAnalytics() {
+        return historyAnalyticsService.observations();
     }
 }
 
