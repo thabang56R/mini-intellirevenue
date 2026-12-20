@@ -375,6 +375,78 @@ function App() {
                 tone="success"
               />
             </section>
+            {/* PHASE 11.9.2 RECONCILIATION PERFORMANCE */}
+            <section className="panel reconciliation-performance-panel">
+              <div className="panel-heading">
+                <div>
+                  <h2>Reconciliation Performance</h2>
+                  <p>Transaction classification from the latest reconciliation</p>
+                </div>
+              </div>
+
+              <div className="reconciliation-performance-grid">
+                {[
+                  {
+                    label: 'Passed',
+                    count: kpis.passedTransactions,
+                    rate: kpis.passRate,
+                    className: 'passed',
+                  },
+                  {
+                    label: 'Undercharged',
+                    count: kpis.undercharges,
+                    rate: kpis.underchargeRate,
+                    className: 'undercharged',
+                  },
+                  {
+                    label: 'Overcharged',
+                    count: kpis.overcharges,
+                    rate: kpis.overchargeRate,
+                    className: 'overcharged',
+                  },
+                  {
+                    label: 'Exceptions',
+                    count: kpis.reconciliationExceptions,
+                    rate: kpis.exceptionRate,
+                    className: 'exceptions',
+                  },
+                ].map((item) => (
+                  <div
+                    className={`reconciliation-performance-item ${item.className}`}
+                    key={item.label}
+                  >
+                    <div className="reconciliation-performance-labels">
+                      <span>{item.label}</span>
+                      <strong>{integer.format(item.count)}</strong>
+                    </div>
+                    <div
+                      className="reconciliation-performance-track"
+                      role="progressbar"
+                      aria-label={`${item.label} rate`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.max(
+                        0,
+                        Math.min(100, Number(item.rate) || 0)
+                      )}
+                    >
+                      <div
+                        className="reconciliation-performance-fill"
+                        style={{
+                          width: `${Math.max(
+                            0,
+                            Math.min(100, Number(item.rate) || 0)
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                    <span className="reconciliation-performance-rate">
+                      {Number(item.rate).toFixed(2)}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
             <div className="content-grid">
               <section className="panel">
                 <div className="panel-heading">

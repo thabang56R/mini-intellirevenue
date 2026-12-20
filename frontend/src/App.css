@@ -1727,3 +1727,134 @@ select:focus-visible {
     transform: none;
   }
 }
+
+
+/* PHASE 11.9.2 PREMIUM ANALYTICS */
+
+.reconciliation-performance-panel {
+  margin-bottom: 24px;
+  padding: 26px;
+}
+
+.reconciliation-performance-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.reconciliation-performance-item {
+  --performance-color: #2389b7;
+  min-width: 0;
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #e5edf2;
+  border-radius: 13px;
+}
+
+.reconciliation-performance-item.passed {
+  --performance-color: #07976a;
+}
+
+.reconciliation-performance-item.undercharged {
+  --performance-color: #d64f65;
+}
+
+.reconciliation-performance-item.overcharged {
+  --performance-color: #d89627;
+}
+
+.reconciliation-performance-item.exceptions {
+  --performance-color: #477db8;
+}
+
+.reconciliation-performance-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.reconciliation-performance-labels span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #60758a;
+}
+
+.reconciliation-performance-labels strong {
+  color: #102b42;
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.reconciliation-performance-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5ebf0;
+}
+
+.reconciliation-performance-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--performance-color);
+}
+
+.reconciliation-performance-rate {
+  display: block;
+  margin-top: 11px;
+  color: var(--performance-color);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.content-grid .panel {
+  padding: 26px;
+}
+
+.content-grid .product-item {
+  padding: 12px 0;
+}
+
+.content-grid .product-labels {
+  margin-bottom: 12px;
+}
+
+.content-grid .progress-track {
+  height: 11px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e9eff3;
+}
+
+.content-grid .progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #087d70, #15ad88);
+}
+
+.content-grid .investigation-list > div {
+  border-radius: 12px;
+  background: #f7fafc;
+  border: 1px solid #e5edf2;
+}
+
+@media (max-width: 1100px) {
+  .reconciliation-performance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .reconciliation-performance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reconciliation-performance-panel,
+  .content-grid .panel {
+    padding: 20px;
+  }
+}
